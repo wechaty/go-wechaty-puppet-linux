@@ -188,7 +188,12 @@ func TestOnlineInventoryHydrationPersistenceAndRoomEvents(t *testing.T) {
 	joinCh := make(chan []string, 4)
 	leaveCh := make(chan []string, 4)
 	errs := make(chan error, 8)
-	w.OnHeartbeat(func(_ *wechaty.Context, data string) { heartbeats <- data })
+	w.OnHeartbeat(func(_ *wechaty.Context, data string) {
+		select {
+		case heartbeats <- data:
+		default:
+		}
+	})
 	w.OnRoomTopic(func(_ *wechaty.Context, _ *user.Room, newTopic, _ string, _ _interface.IContact, _ time.Time) {
 		topicCh <- newTopic
 	})
@@ -206,17 +211,28 @@ func TestOnlineInventoryHydrationPersistenceAndRoomEvents(t *testing.T) {
 		}
 		leaveCh <- ids
 	})
-	w.OnError(func(_ *wechaty.Context, err error) { errs <- err })
+	w.OnError(func(_ *wechaty.Context, err error) {
+		select {
+		case errs <- err:
+		default:
+		}
+	})
 
 	if err := w.Start(); err != nil {
 		t.Fatal(err)
 	}
+	defer p.Stop()
 
-	// Wait for bootstrap + first heartbeat.
+	// Wait for bootstrap + initial sync + first heartbeat.
 	select {
 	case <-heartbeats:
 	case <-time.After(2 * time.Second):
 		t.Fatal("heartbeat timeout")
+	}
+	initCtx, initCancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer initCancel()
+	if err := p.WaitInitialSync(initCtx); err != nil {
+		t.Fatalf("WaitInitialSync: %v", err)
 	}
 
 	// Verify online lazy hydration for contact, room, members, announcement, avatars.
