@@ -7,7 +7,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Pure-Go (`CGO_ENABLED=0`) native Linux WeChat protocol puppet for [Wechaty](https://github.com/wechaty) and [go-wechaty](https://github.com/wechaty/go-wechaty). It works both as an **embedded in-process puppet** and as a **remote Wechaty Puppet Service gRPC server** (`service/`) with optional Chatie / HTTP service discovery reporting.
+Cross-platform, pure-Go (`CGO_ENABLED=0`) [Wechaty](https://github.com/wechaty) / [go-wechaty](https://github.com/wechaty/go-wechaty) puppet implementing the **Linux PC WeChat protocol** (`-linux` refers to the WeChat protocol variant, not a Linux-only runtime requirement; it builds and runs on Linux, macOS, Windows, etc.). It works both as an **embedded in-process puppet** and as a **remote Wechaty Puppet Service gRPC server** (`service/`) with optional Chatie / HTTP service discovery reporting.
 
 ## Architecture
 
@@ -30,7 +30,7 @@ flowchart LR
 
 ## Features
 
-- **Pure Go, zero CGO**: Compiles and runs with `CGO_ENABLED=0`.
+- **Cross-platform, Pure Go, zero CGO**: Compiles and runs on Linux, macOS, Windows, and other Go-supported platforms with `CGO_ENABLED=0`.
 - **Proto2 wire schemas**: Message definitions in `proto/mm/*.proto` generate `internal/protocol/pb` with bounded strict decoding in `internal/protocol/pbwire`.
 - **Auto-decoded & auto-refreshing login QR codes**: `QRCodeFormatAuto` (default) decodes login QR PNGs into URL strings for `OnScan` and falls back to PNG data URIs when needed; `Options.OnQRCode` always receives raw PNG bytes. Expired, cancelled, or rejected QR codes automatically refresh after `QRRefreshInterval` (default `2s`, configurable via `DisableQRAutoRefresh`, `MaxQRRefreshes`, and `DisableLoginTimeout`).
 - **Built-in persistence & recovery**: Encrypted (`0700`/`0600`) ticket, `NewSync` cursor, and inventory snapshots when `StateDir` is configured.
@@ -55,7 +55,7 @@ go get github.com/wechaty/go-wechaty-puppet-linux
 
 ### 1. Embedded Built-in Puppet
 
-Use [`puppetlinux.NewPuppetLinux`](options.go) directly with `wechaty.NewWechaty`:
+Use [`puppetlinux.NewPuppetLinux`](puppet.go) directly with `wechaty.NewWechaty`:
 
 ```go
 puppet, err := puppetlinux.NewPuppetLinux(puppetlinux.Options{

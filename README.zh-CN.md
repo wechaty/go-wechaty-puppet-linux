@@ -7,7 +7,7 @@
 
 [English](README.md) | 简体中文
 
-基于纯 Go（`CGO_ENABLED=0`）实现的原生 Linux 微信协议 Wechaty Puppet，支持在 [go-wechaty](https://github.com/wechaty/go-wechaty) 中**作为内置 Puppet 进程内直接嵌入**，也支持通过 `service/` 包作为**远端 Wechaty Puppet Service（gRPC 服务）**运行，并提供 Chatie / 自定义 HTTP 服务发现上报能力。
+跨平台纯 Go（`CGO_ENABLED=0`，支持 Linux、macOS、Windows 等操作系统）的 Wechaty Puppet，基于 **Linux 版微信 PC 协议** 实现（项目名中的 `linux` 指协议版本，而非限制只能在 Linux 上运行）。支持在 [go-wechaty](https://github.com/wechaty/go-wechaty) 中**作为内置 Puppet 进程内直接嵌入**，也支持通过 `service/` 包作为**远端 Wechaty Puppet Service（gRPC 服务）**运行，并提供 Chatie / 自定义 HTTP 服务发现上报能力。
 
 ## 架构概览
 
@@ -30,7 +30,7 @@ flowchart LR
 
 ## 核心特性
 
-- **纯 Go 无 CGO**：全包及示例均支持 `CGO_ENABLED=0` 编译与运行。
+- **跨平台纯 Go 无 CGO**：全包及示例均支持在 Linux、macOS、Windows 等平台上使用 `CGO_ENABLED=0` 编译与运行。
 - **基于 Proto2 维护的线协议**：协议定义集中于 `proto/mm/*.proto`，生成 `internal/protocol/pb`，并通过 `internal/protocol/pbwire` 执行严格的有界校验。
 - **登录二维码自动解码与过期自动刷新**：默认 `QRCodeFormatAuto` 会自动解码二维码图片并在 `OnScan` 中输出登录链接（解码失败时自动回退为 PNG Data URI），`Options.OnQRCode` 始终保留原始 PNG 字节回调；当二维码过期、被取消或被拒绝时默认按 `QRRefreshInterval`（默认 `2s`）自动重新拉取新二维码（支持通过 `DisableQRAutoRefresh`、`MaxQRRefreshes` 与 `DisableLoginTimeout` 精细控制）。
 - **本地加密状态持久化与自动恢复**：配置 `StateDir` 后使用 `0700`/`0600` 权限与 AES-256-GCM 加密保存登录凭据、`NewSync` 游标与联系人/群缓存。
@@ -55,7 +55,7 @@ go get github.com/wechaty/go-wechaty-puppet-linux
 
 ### 1. 作为内置 Puppet 使用
 
-直接通过 [`puppetlinux.NewPuppetLinux`](options.go) 构造并接入 `wechaty.NewWechaty`：
+直接通过 [`puppetlinux.NewPuppetLinux`](puppet.go) 构造并接入 `wechaty.NewWechaty`：
 
 ```go
 puppet, err := puppetlinux.NewPuppetLinux(puppetlinux.Options{

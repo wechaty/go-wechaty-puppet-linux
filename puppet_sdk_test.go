@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -204,8 +205,12 @@ func TestPuppetLinuxPersistsCredentialsAndClearsOnLogout(t *testing.T) {
 
 	// Verify encrypted ticket was persisted to StateDir with 0600 permissions.
 	ticketPath := filepath.Join(stateDir, "ticket.bin")
-	if info, err := os.Lstat(ticketPath); err != nil || info.Mode().Perm()&0o077 != 0 {
-		t.Fatalf("expected private ticket.bin: %v", err)
+	info, err := os.Lstat(ticketPath)
+	if err != nil {
+		t.Fatalf("expected ticket.bin: %v", err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm()&0o077 != 0 {
+		t.Fatalf("expected private ticket.bin permissions, got %o", info.Mode().Perm())
 	}
 	cs, err := credential.Open(stateDir, nil)
 	if err != nil {
@@ -304,8 +309,11 @@ func TestFileSyncStorePersistsCursorAcrossSessionReopen(t *testing.T) {
 		t.Fatalf("expected 1 sync-cursor-*.bin file under %s, got %v", stateDir, matches)
 	}
 	info, err := os.Lstat(matches[0])
-	if err != nil || info.Mode().Perm()&0o077 != 0 {
-		t.Fatalf("expected private 0600 permissions on %s: %v", matches[0], err)
+	if err != nil {
+		t.Fatalf("stat %s: %v", matches[0], err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm()&0o077 != 0 {
+		t.Fatalf("expected private 0600 permissions on %s: %o", matches[0], info.Mode().Perm())
 	}
 
 	reloadedState, err := creds.Load(context.Background())

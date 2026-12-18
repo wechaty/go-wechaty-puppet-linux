@@ -7,6 +7,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"os"
 	"path"
 	"strconv"
 	"strings"
@@ -59,8 +60,12 @@ func (p *PuppetLinux) MessageSendFileContext(parent context.Context, conversatio
 	if err := parent.Err(); err != nil {
 		return "", err
 	}
+	fileName := ""
+	if fileBox != nil {
+		fileName = resolveOutgoingFileName(fileBox.Type(), fileBox.Name, os.PathSeparator)
+	}
 	if !validDestination(conversationID, maxFileSendDestinationBytes) ||
-		fileBox == nil || !validFileSendName(fileBox.Name) {
+		fileBox == nil || !validFileSendName(fileName) {
 		return "", ErrInvalidFile
 	}
 	if !supportedFileBoxType(fileBox.Type()) {
@@ -85,23 +90,23 @@ func (p *PuppetLinux) MessageSendFileContext(parent context.Context, conversatio
 		return "", err
 	}
 	createdAt := time.Now()
-	switch classifyOutgoingMedia(fileBox.Name, data, p.opts.VoiceTranscoder != nil) {
+	switch classifyOutgoingMedia(fileName, data, p.opts.VoiceTranscoder != nil) {
 	case payloadImage:
-		return p.sendImage(ctx, session, conversationID, fileBox.Name, data, sender, idempotencyKey, createdAt)
+		return p.sendImage(ctx, session, conversationID, fileName, data, sender, idempotencyKey, createdAt)
 	case payloadVideo:
-		return p.sendVideo(ctx, session, conversationID, fileBox.Name, data, sender, idempotencyKey, createdAt)
+		return p.sendVideo(ctx, session, conversationID, fileName, data, sender, idempotencyKey, createdAt)
 	case payloadVoice:
-		return p.sendVoice(ctx, session, conversationID, fileBox.Name, data, 0, sender, idempotencyKey, createdAt)
+		return p.sendVoice(ctx, session, conversationID, fileName, data, 0, sender, idempotencyKey, createdAt)
 	case payloadAudioTranscode:
-		silkData, durMS, err := p.opts.VoiceTranscoder.EncodeSILK(ctx, fileBox.Name, data)
+		silkData, durMS, err := p.opts.VoiceTranscoder.EncodeSILK(ctx, fileName, data)
 		if err != nil {
 			return "", fmt.Errorf("%w: %v", ErrMediaUpload, err)
 		}
-		return p.sendVoice(ctx, session, conversationID, fileBox.Name, silkData, durMS, sender, idempotencyKey, createdAt)
+		return p.sendVoice(ctx, session, conversationID, fileName, silkData, durMS, sender, idempotencyKey, createdAt)
 	case payloadUnsupported:
 		return "", ErrUnsupported
 	default:
-		return p.sendAttachment(ctx, session, conversationID, fileBox.Name, data, sender, idempotencyKey, createdAt)
+		return p.sendAttachment(ctx, session, conversationID, fileName, data, sender, idempotencyKey, createdAt)
 	}
 }
 
@@ -277,6 +282,16 @@ func (p *PuppetLinux) mediaSession() (driver.AccountSession, time.Duration, erro
 		timeout = 5 * time.Minute
 	}
 	return session, timeout, nil
+}
+
+func resolveOutgoingFileName(boxType filebox.Type, name string, pathSep rune) string {
+	// go-wechaty v0.4.15 filebox.FromFile derives Name with path.Base instead of
+	// filepath.Base, leaving Windows backslash directory prefixes intact.
+	if boxType == filebox.TypeFile && pathSep == '\\' &&
+		strings.ContainsRune(name, '\\') && !strings.ContainsRune(name, '/') {
+		return name[strings.LastIndexByte(name, '\\')+1:]
+	}
+	return name
 }
 
 func validFileSendName(value string) bool {

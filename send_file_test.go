@@ -423,3 +423,75 @@ func TestMessageSendFileOutcomes(t *testing.T) {
 		})
 	}
 }
+
+func TestResolveOutgoingFileName(t *testing.T) {
+	cases := []struct {
+		name      string
+		boxType   filebox.Type
+		rawName   string
+		pathSep   rune
+		want      string
+		wantValid bool
+	}{
+		{
+			name:      "windows filebox.FromFile path",
+			boxType:   filebox.TypeFile,
+			rawName:   `C:\Users\alice\report.txt`,
+			pathSep:   '\\',
+			want:      "report.txt",
+			wantValid: true,
+		},
+		{
+			name:      "windows parent traversal rejected",
+			boxType:   filebox.TypeFile,
+			rawName:   `C:\Users\alice\..`,
+			pathSep:   '\\',
+			want:      "..",
+			wantValid: false,
+		},
+		{
+			name:      "windows trailing separator rejected",
+			boxType:   filebox.TypeFile,
+			rawName:   `C:\Users\alice\`,
+			pathSep:   '\\',
+			want:      "",
+			wantValid: false,
+		},
+		{
+			name:      "mixed forward and back slashes rejected",
+			boxType:   filebox.TypeFile,
+			rawName:   `dir/sub\report.txt`,
+			pathSep:   '\\',
+			want:      `dir/sub\report.txt`,
+			wantValid: false,
+		},
+		{
+			name:      "non-file filebox keeps backslash rejected",
+			boxType:   filebox.TypeBase64,
+			rawName:   `dir\report.txt`,
+			pathSep:   '\\',
+			want:      `dir\report.txt`,
+			wantValid: false,
+		},
+		{
+			name:      "unix keeps backslash rejected",
+			boxType:   filebox.TypeFile,
+			rawName:   `C:\Users\alice\report.txt`,
+			pathSep:   '/',
+			want:      `C:\Users\alice\report.txt`,
+			wantValid: false,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := resolveOutgoingFileName(tc.boxType, tc.rawName, tc.pathSep)
+			if got != tc.want {
+				t.Fatalf("resolveOutgoingFileName(%v, %q, %q) = %q, want %q", tc.boxType, tc.rawName, tc.pathSep, got, tc.want)
+			}
+			if valid := validFileSendName(got); valid != tc.wantValid {
+				t.Fatalf("validFileSendName(%q) = %t, want %t", got, valid, tc.wantValid)
+			}
+		})
+	}
+}

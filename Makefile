@@ -2,7 +2,7 @@ PROTO_DIR := proto/mm
 PB_DIR := internal/protocol/pb
 PROTO_FILES := $(sort $(wildcard $(PROTO_DIR)/*.proto))
 
-.PHONY: proto proto-check vet lint test test-race build examples tidy clean
+.PHONY: proto proto-check vet lint test test-race build build-cross examples tidy clean
 
 proto:
 	protoc -I $(PROTO_DIR) --go_out=$(PB_DIR) --go_opt=paths=source_relative $(PROTO_FILES)
@@ -26,6 +26,14 @@ test-race:
 
 build:
 	CGO_ENABLED=0 go build ./...
+
+build-cross:
+	GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build ./...
+	GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build ./...
+	GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build ./...
+	GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build ./...
+	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build ./...
+	GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build ./...
 
 examples:
 	CGO_ENABLED=0 go build ./examples/builtin-bot ./examples/service-server ./examples/service-client

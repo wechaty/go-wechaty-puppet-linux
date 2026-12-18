@@ -1,5 +1,6 @@
-// Package puppetlinux implements a pure-Go go-wechaty IPuppetAbstract for
-// the native Linux WeChat protocol.
+// Package puppetlinux implements a cross-platform, pure-Go (CGO_ENABLED=0)
+// go-wechaty IPuppetAbstract for the Linux PC WeChat protocol. It builds and
+// runs on Linux, macOS, Windows, and other Go-supported platforms.
 //
 // It wires a native MMTLS/CDN client, optional AES-256-GCM encrypted
 // credential and sync-cursor persistence, online contact/room inventory

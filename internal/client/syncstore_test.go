@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -40,8 +41,11 @@ func TestFileSyncStoreRoundTrip(t *testing.T) {
 	}
 	sourcePath := filepath.Join(dir, entries[0].Name())
 	info, err := os.Stat(sourcePath)
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("mode = %v, %v", info.Mode(), err)
+	if err != nil {
+		t.Fatalf("stat = %v", err)
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+		t.Fatalf("mode = %v", info.Mode())
 	}
 	if err := os.Rename(sourcePath, store.path("other-account")); err != nil {
 		t.Fatal(err)
@@ -90,14 +94,20 @@ func TestFileSyncStoreWrongKeyAndTamper(t *testing.T) {
 
 func TestFileSyncStoreBoundsAndPermissions(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "state")
-	if err := os.Mkdir(dir, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := NewFileSyncStore(dir, testStoreKey(1)); err == nil {
-		t.Fatal("public directory accepted")
-	}
-	if err := os.Chmod(dir, 0o700); err != nil {
-		t.Fatal(err)
+	if runtime.GOOS != "windows" {
+		if err := os.Mkdir(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := NewFileSyncStore(dir, testStoreKey(1)); err == nil {
+			t.Fatal("public directory accepted")
+		}
+		if err := os.Chmod(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		if err := os.Mkdir(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
 	}
 	store, err := NewFileSyncStore(dir, testStoreKey(1))
 	if err != nil {
