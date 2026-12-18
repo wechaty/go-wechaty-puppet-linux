@@ -1,0 +1,349 @@
+syntax = "proto2";
+
+package wechaty.puppet.linux.mm;
+
+import "common.proto";
+
+option go_package = "github.com/wechaty/go-wechaty-puppet-linux/internal/protocol/pb;pb";
+
+message BatchGetContactBriefInfoReq {
+  optional BaseRequest base_request = 1;
+  optional uint32 user_count = 2;
+  repeated SKBuiltinString user_name_list = 3;
+  optional uint32 scene = 4;
+  optional uint32 room_count = 6;
+}
+
+message GetContactResponse {
+  optional BaseResponse base_response = 1;
+  optional uint32 contact_count = 2;
+  repeated bytes contact_raw_list = 3;
+  repeated int32 ret = 4;
+}
+
+message DelContact {
+  optional SKBuiltinString user_name = 1;
+  optional uint32 unknown_2 = 2;
+  optional uint32 unknown_3 = 3;
+}
+
+message InitContactReq {
+  optional bytes user_name = 1;
+  optional uint32 current_wx_contact_seq = 2;
+  optional uint32 current_chat_room_contact_seq = 3;
+}
+
+message InitContactResp {
+  optional BaseResponse base_response = 1;
+  optional uint32 current_wx_contact_seq = 2;
+  optional uint32 current_chat_room_contact_seq = 3;
+  optional uint32 continue_flag = 4;
+  repeated bytes contact_username_list = 5;
+}
+
+message CustomizedInfo {
+  optional uint32 brand_flag = 1;
+  optional bytes brand_icon_url = 4;
+}
+
+message ContactControlEntry {
+  optional uint32 id = 1;
+}
+
+message ContactControlInfo {
+  optional uint32 flags_1 = 1;
+  optional uint64 flags_2 = 2;
+  optional uint32 entry_count = 3;
+  repeated ContactControlEntry entry_list = 4;
+}
+
+message ContactControlList {
+  optional uint32 count = 1;
+  repeated ContactControlInfo list = 2;
+}
+
+message ModContact {
+  optional SKBuiltinString user_name = 1;
+  optional SKBuiltinString nick_name = 2;
+  optional SKBuiltinString py_initial = 3;
+  optional SKBuiltinString quan_pin = 4;
+  optional uint32 sex = 5;
+  optional SKBuiltinBuffer img_buf = 6;
+  optional uint32 bit_mask = 7;
+  optional uint32 bit_val = 8;
+  optional uint32 img_flag = 9;
+  optional SKBuiltinString remark = 10;
+  optional SKBuiltinString remark_py_initial = 11;
+  optional SKBuiltinString remark_quan_pin = 12;
+  optional uint32 contact_type = 13;
+  optional uint32 chatroom_notify = 14;
+  optional bytes province = 19;
+  optional bytes city = 20;
+  optional bytes signature = 21;
+  optional uint32 has_hd_head_img = 23;
+  optional uint32 verify_flag = 24;
+  optional bytes verify_info = 25;
+  optional bytes alias = 30;
+  optional bytes country = 38;
+  optional bytes big_head_img_url = 39;
+  optional bytes small_head_img_url = 40;
+  optional CustomizedInfo customized_info = 42;
+  optional bytes chat_room_owner = 46;
+  optional bytes label_id_list = 61;
+  optional ContactControlList control_list = 89;
+}
+
+message GetContactLabelListRequest {
+  optional BaseRequest base_request = 1;
+}
+
+message ContactLabelPair {
+  optional bytes label_name = 1;
+  optional uint32 label_id = 2;
+}
+
+message GetContactLabelListResponse {
+  optional BaseResponse base_response = 1;
+  optional uint32 label_count = 2;
+  repeated ContactLabelPair label_pair_list = 3;
+}
+
+message AddContactLabelRequest {
+  optional BaseRequest base_request = 1;
+  optional uint32 label_count = 2;
+  repeated ContactLabelPair label_pair_list = 3;
+}
+
+message DelContactLabelRequest {
+  optional BaseRequest base_request = 1;
+  optional bytes label_id_list = 2;
+}
+
+message UserLabelInfo {
+  optional bytes user_name = 1;
+  optional bytes label_id_list = 2;
+}
+
+message ModifyContactLabelListRequest {
+  optional BaseRequest base_request = 1;
+  optional uint32 user_count = 2;
+  repeated UserLabelInfo user_label_info_list = 3;
+}
+
+message ContactLabelAckResponse {
+  optional BaseResponse base_response = 1;
+}
+
+message SearchContactRequest {
+  optional BaseRequest base_request = 1;
+  optional SKBuiltinString user_name = 2;
+  optional uint32 op_code = 6;
+}
+
+message SearchContactResponse {
+  optional BaseResponse base_response = 1;
+  optional SKBuiltinString user_name = 2;
+  optional bytes antispam_ticket = 30;
+}
+
+message VerifyUserItem {
+  optional bytes value = 1;
+  optional bytes verify_user_ticket = 2;
+  optional bytes antispam_ticket = 3;
+}
+
+message VerifyUserRequest {
+  optional BaseRequest base_request = 1;
+  optional uint32 op_code = 2;
+  optional uint32 verify_user_list_size = 3;
+  repeated VerifyUserItem verify_user_list = 4;
+  optional bytes verify_content = 5;
+  optional uint32 scene_list_count = 6;
+  repeated uint32 scene_list = 7 [packed = true];
+}
+
+message VerifyUserResponse {
+  optional BaseResponse base_response = 1;
+}
+
+message RoomQRCodeRequest {
+  optional BaseRequest base_request = 1;
+  optional SKBuiltinString user_name = 2;
+  optional uint32 style = 3;
+  optional uint32 op_code = 4;
+}
+
+message RoomQRCodeResponse {
+  optional BaseResponse base_response = 1;
+  optional SKBuiltinBuffer qrcode = 2;
+  optional bytes revoke_qrcode_url = 9;
+}
+
+message RoomMemberReq {
+  optional SKBuiltinString member_name = 1;
+}
+
+message CreateChatRoomRequest {
+  optional BaseRequest base_request = 1;
+  optional SKBuiltinString topic = 2;
+  optional uint32 member_count = 3;
+  repeated RoomMemberReq member_list = 4;
+}
+
+message RoomMemberResp {
+  optional SKBuiltinString member_name = 1;
+  optional uint32 member_status = 2;
+  optional SKBuiltinString nick_name = 3;
+  optional SKBuiltinString py_initial = 4;
+  optional SKBuiltinString quan_pin = 5;
+  optional int32 sex = 6;
+  optional SKBuiltinString remark = 9;
+  optional SKBuiltinString remark_py_initial = 10;
+  optional SKBuiltinString remark_quan_pin = 11;
+  optional uint32 contact_type = 12;
+}
+
+message CreateChatRoomResponse {
+  optional BaseResponse base_response = 1;
+  optional SKBuiltinString topic = 2;
+  optional SKBuiltinString py_initial = 3;
+  optional SKBuiltinString quan_pin = 4;
+  optional uint32 member_count = 5;
+  repeated RoomMemberResp member_list = 6;
+  optional SKBuiltinString chat_room_name = 7;
+  optional SKBuiltinBuffer img_buf = 8;
+}
+
+message AddChatRoomMemberRequest {
+  optional BaseRequest base_request = 1;
+  optional uint32 member_count = 2;
+  repeated RoomMemberReq member_list = 3;
+  optional SKBuiltinString chat_room_name = 4;
+}
+
+message DelChatRoomMemberRequest {
+  optional BaseRequest base_request = 1;
+  optional uint32 member_count = 2;
+  repeated RoomMemberReq member_list = 3;
+  optional bytes chat_room_name = 4;
+  optional uint32 scene = 5;
+}
+
+message RoomMemberMutationResponse {
+  optional BaseResponse base_response = 1;
+  optional uint32 member_count = 2;
+  repeated RoomMemberResp member_list = 3;
+}
+
+message ModChatRoomTopic {
+  optional SKBuiltinString chat_room_name = 1;
+  optional SKBuiltinString chat_room_topic = 2;
+}
+
+message QuitChatRoom {
+  optional SKBuiltinString chat_room_name = 1;
+  optional SKBuiltinString user_name = 2;
+}
+
+message DelContactMsg {
+  optional SKBuiltinString user_name = 1;
+}
+
+message RoomOplogCmdItem {
+  optional uint32 cmd_id = 1;
+  optional SKBuiltinBuffer cmd_buf = 2;
+}
+
+message RoomOplogCmdList {
+  optional uint32 count = 1;
+  repeated RoomOplogCmdItem list = 2;
+}
+
+message RoomOplogRequest {
+  optional RoomOplogCmdList oplog = 1;
+}
+
+message RoomOplogRet {
+  optional uint32 count = 1;
+  repeated int32 ret = 2;
+}
+
+message RoomOplogResponse {
+  optional int32 ret = 1;
+  optional RoomOplogRet oplog_ret = 2;
+}
+
+message SetChatRoomAnnouncementRequest {
+  optional BaseRequest base_request = 1;
+  optional bytes chat_room_name = 2;
+  optional bytes announcement = 3;
+  optional bytes announcement_xml = 5;
+  optional uint32 set_announcement_flag = 6;
+  optional uint32 xml_flag = 8;
+}
+
+message SetChatRoomAnnouncementResponse {
+  optional BaseResponse base_response = 1;
+}
+
+message GetChatRoomMemberDetailRequest {
+  optional BaseRequest base_request = 1;
+  optional bytes chatroom_user_name = 2;
+  optional uint32 client_version = 3;
+}
+
+message ChatRoomMemberEntry {
+  optional bytes user_name = 1;
+  optional bytes nick_name = 2;
+  optional bytes display_name = 3;
+  optional uint32 chatroom_member_flag = 6;
+}
+
+message ChatRoomMemberData {
+  optional uint32 member_count = 1;
+  repeated bytes member_raw_list = 2;
+}
+
+message GetChatRoomMemberDetailResponse {
+  optional BaseResponse base_response = 1;
+  optional bytes chatroom_user_name = 2;
+  optional uint32 server_version = 3;
+  optional ChatRoomMemberData new_chatroom_data = 4;
+  optional bytes chat_room_owner = 5;
+  optional uint32 full_member_count = 6;
+  repeated SKBuiltinString full_member_list = 7;
+  optional uint32 admin_control = 8;
+  repeated SKBuiltinString admin_list = 9;
+}
+
+message GetChatRoomInfoDetailRequest {
+  optional BaseRequest base_request = 1;
+  optional bytes chatroom_user_name = 2;
+}
+
+message GetChatRoomInfoDetailResponse {
+  optional BaseResponse base_response = 1;
+  optional bytes announcement = 2;
+  optional uint32 chatroom_info_version = 3;
+  optional bytes announcement_editor = 4;
+  optional uint32 announcement_publish_time = 5;
+  optional uint32 chatroom_status = 6;
+  optional bytes announcement_xml = 12;
+}
+
+message BatchGetHeadImgRequest {
+  optional BaseRequest base_request = 1;
+  optional uint32 count = 2;
+  repeated SKBuiltinString user_name_list = 3;
+}
+
+message HeadImgPair {
+  optional SKBuiltinBuffer img_buf = 1;
+  optional SKBuiltinString user_name = 2;
+}
+
+message BatchGetHeadImgResponse {
+  optional BaseResponse base_response = 1;
+  optional uint32 count = 2;
+  repeated HeadImgPair img_list = 3;
+}

@@ -1,0 +1,27 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - misspell
+    - staticcheck
+    - unused
+  settings:
+    misspell:
+      ignore-rules:
+        - downloadbig
+  exclusions:
+    generated: lax
+    paths:
+      - internal/protocol/pb
+    rules:
+      - path: service/
+        linters:
+          - staticcheck
+        text: "SA1019"

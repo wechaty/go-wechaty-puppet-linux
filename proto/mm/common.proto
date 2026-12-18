@@ -1,0 +1,28 @@
+syntax = "proto2";
+
+package wechaty.puppet.linux.mm;
+
+option go_package = "github.com/wechaty/go-wechaty-puppet-linux/internal/protocol/pb;pb";
+
+message SKBuiltinString {
+  optional bytes value = 1;
+}
+
+message SKBuiltinBuffer {
+  optional uint32 i_len = 1;
+  optional bytes buffer = 2;
+}
+
+message BaseRequest {
+  optional bytes session_key = 1;
+  optional uint32 uin = 2;
+  optional bytes device_id = 3;
+  optional int32 client_version = 4;
+  optional bytes device_type = 5;
+  optional uint32 scene = 6;
+}
+
+message BaseResponse {
+  optional int32 ret = 1;
+  optional SKBuiltinString err_msg = 2;
+}

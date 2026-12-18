@@ -1,0 +1,49 @@
+# Binaries & build outputs
+bin/
+/builtin-bot
+/service-server
+/service-client
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+
+# Output of the go coverage & profiling tools
+*.out
+coverage.out
+*.prof
+*.pprof
+
+# Local runtime state, Wechaty memory cards, QR images & secrets
+.state/
+.wechaty-*/
+*.memory-card.json
+qr.png
+qrcode.png
+login-qrcode.png
+*.qrcode.png
+.env
+.env.*
+!.env.example
+*.key
+*.bin
+*.pem
+*.crt
+
+# Temporary files, logs & Go workspaces
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+*.log
+go.work
+go.work.sum
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,205 @@
+syntax = "proto2";
+
+package wechaty.puppet.linux.mm;
+
+import "common.proto";
+
+option go_package = "github.com/wechaty/go-wechaty-puppet-linux/internal/protocol/pb;pb";
+
+message GetLoginQRCodeRequest {
+  optional BaseRequest base_request = 1;
+  optional SKBuiltinBuffer random_encry_key = 2;
+  optional uint32 op_code = 3;
+  optional bytes device_name = 4;
+}
+
+message GetLoginQRCodeResponse {
+  optional BaseResponse base_response = 1;
+  optional SKBuiltinBuffer qr_code = 2;
+  optional bytes uuid = 3;
+  optional uint32 check_time = 4;
+  optional SKBuiltinBuffer notify_key = 5;
+}
+
+message CheckLoginQRCodeRequest {
+  optional BaseRequest base_request = 1;
+  optional SKBuiltinBuffer random_encry_key = 2;
+  optional bytes uuid = 3;
+  optional uint32 time_stamp = 4;
+  optional uint32 op_code = 5;
+}
+
+message CheckLoginQRCodePkg {
+  optional SKBuiltinBuffer notify_data = 1;
+  optional uint32 unknown_2 = 2;
+}
+
+message CheckLoginQRCodeResponse {
+  optional BaseResponse base_response = 1;
+  optional CheckLoginQRCodePkg notify_pkg = 3;
+}
+
+message LoginQRCodeRiskExtension {
+  optional uint32 risk_state = 1;
+}
+
+message LoginQRCodeNotify {
+  optional uint32 status = 2;
+  optional bytes username = 3;
+  optional bytes password = 4;
+  optional SKBuiltinBuffer risk_extension = 17;
+}
+
+message PushLoginURLRequest {
+  optional BaseRequest base_request = 1;
+  optional bytes username = 2;
+  optional bytes auto_auth_ticket = 4;
+  optional SKBuiltinBuffer random_encry_key = 5;
+  optional uint32 op_code = 6;
+  optional SKBuiltinBuffer auto_auth_key = 8;
+  optional SKBuiltinBuffer pub_key = 10;
+  optional uint32 unknown_12 = 12;
+  optional bytes language = 13;
+  optional uint32 unknown_14 = 14;
+  optional uint32 unknown_15 = 15;
+}
+
+message PushLoginURLResponse {
+  optional BaseResponse base_response = 1;
+  optional bytes uuid = 2;
+  optional SKBuiltinBuffer notify_key = 3;
+}
+
+message AutoAuthKeyToken {
+  optional SKBuiltinBuffer part1 = 1;
+  optional SKBuiltinBuffer part2 = 2;
+}
+
+message AuthECDHKey {
+  optional int32 nid = 1;
+  optional SKBuiltinBuffer key = 2;
+}
+
+message WTLoginImgReqInfo {
+  optional bytes ksid = 1;
+  optional SKBuiltinBuffer img_sid = 4;
+}
+
+message BaseAuthReqInfo {
+  optional WTLoginImgReqInfo wt_login_req_buff = 2;
+  optional SKBuiltinBuffer cli_db_encrypt_key = 5;
+}
+
+message AutoAuthRsaReqData {
+  optional SKBuiltinBuffer aes_encrypt_key = 2;
+  optional AuthECDHKey cli_pub_ecdh_key = 3;
+}
+
+message AutoAuthAesReqData {
+  optional BaseRequest base_request = 1;
+  optional BaseAuthReqInfo base_req_info = 2;
+  optional SKBuiltinBuffer auto_auth_key = 3;
+  optional uint32 seq_id = 6;
+  optional bytes device_name = 9;
+  optional bytes device_type = 10;
+  optional bytes language = 11;
+  optional bytes time_zone = 12;
+  optional bytes ostype = 19;
+}
+
+message AutoAuthRequest {
+  optional AutoAuthRsaReqData rsa_req_data = 1;
+  optional AutoAuthAesReqData aes_req_data = 2;
+}
+
+message ManualAuthRsaReqData {
+  optional SKBuiltinBuffer random_encry_key = 1;
+  optional AuthECDHKey cli_pub_ecdh_key = 2;
+  optional bytes user_name = 3;
+  optional bytes pwd = 4;
+  optional bytes pwd2 = 5;
+}
+
+message ManualAuthAesReqData {
+  optional BaseRequest base_request = 1;
+  optional BaseAuthReqInfo base_req_info = 2;
+  optional uint32 input_type = 5;
+  optional bytes device_name = 8;
+  optional bytes device_type = 9;
+  optional bytes channel_id = 11;
+  optional int32 time_stamp = 13;
+  optional bytes ext_spam_info = 19;
+  optional uint32 builtin_ip_seq = 22;
+}
+
+message ManualAuthRequest {
+  optional ManualAuthRsaReqData rsa_req_data = 1;
+  optional ManualAuthAesReqData aes_req_data = 2;
+}
+
+message AuthSectResp {
+  optional uint32 uin = 1;
+  optional AuthECDHKey svr_pub_ecdh_key = 2;
+  optional SKBuiltinBuffer session_key = 3;
+  optional SKBuiltinBuffer auto_auth_key = 4;
+  optional SKBuiltinBuffer auto_auth_key_ticket = 9;
+  optional SKBuiltinBuffer cli_db_encrypt_key = 10;
+  optional uint32 session_key_flag = 19;
+  optional SKBuiltinBuffer client_session_key = 23;
+  optional SKBuiltinBuffer server_session_key = 24;
+}
+
+message AcctSectResp {
+  optional bytes user_name = 1;
+}
+
+message NetworkHostItem {
+  optional bytes origin = 1;
+  optional bytes substitute = 2;
+}
+
+message BuiltinIPList {
+  repeated NetworkHostItem host_list = 2;
+}
+
+message NetworkSectResp {
+  optional BuiltinIPList new_host_list = 1;
+}
+
+message UnifyAuthResponse {
+  optional BaseResponse base_response = 1;
+  optional uint32 unify_auth_sect_flag = 2;
+  optional bytes auth_sect_resp_raw = 3;
+  optional bytes acct_sect_resp_raw = 4;
+  optional bytes network_sect_resp_raw = 5;
+  optional bytes ax_auth_sect_resp_raw = 6;
+}
+
+message LANAddressEntry {
+  optional bytes ip = 1;
+  optional uint32 port = 2;
+}
+
+message LANAddressList {
+  repeated LANAddressEntry addr_list = 1;
+}
+
+message LANUploadRequest {
+  optional BaseRequest base_request = 1;
+  optional LANAddressList addr_list = 2;
+  optional bytes uuid = 3;
+  optional SKBuiltinBuffer aes_key = 4;
+}
+
+message LANUploadResponse {
+  optional BaseResponse base_response = 1;
+  optional bytes token = 2;
+}
+
+message LogoutRequest {
+  optional BaseRequest base_request = 1;
+}
+
+message LogoutResponse {
+  optional BaseResponse base_response = 1;
+}

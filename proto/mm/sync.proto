@@ -1,0 +1,89 @@
+syntax = "proto2";
+
+package wechaty.puppet.linux.mm;
+
+import "common.proto";
+
+option go_package = "github.com/wechaty/go-wechaty-puppet-linux/internal/protocol/pb;pb";
+
+message HeartbeatRequest {
+  optional BaseRequest base_request = 1;
+  optional uint32 time_stamp = 2;
+  optional SKBuiltinBuffer key_buf = 3;
+}
+
+message HeartbeatResponse {
+  optional BaseResponse base_response = 1;
+  optional uint32 next_time = 2;
+  optional uint32 selector = 3;
+}
+
+message SyncNoticeSelector {
+  optional uint32 selector = 1;
+}
+
+message SyncNoticeBody {
+  optional uint64 selector_mask = 1;
+  optional bytes selector_info = 2;
+}
+
+message NewNotifyPush {
+  optional uint32 kind = 2;
+  optional bytes notice = 3;
+}
+
+message SyncKeyEntry {
+  optional uint32 key = 1;
+  optional uint32 val = 2;
+}
+
+message SyncKeyList {
+  optional uint32 count = 1;
+  repeated SyncKeyEntry list = 2;
+}
+
+message SyncSelector {
+  optional uint32 sync_flag = 1;
+}
+
+message NewSyncRequest {
+  optional SyncSelector oplog = 1;
+  optional uint32 selector = 2;
+  optional SKBuiltinBuffer key_buf = 3;
+  optional uint32 scene = 4;
+  optional bytes device_type = 5;
+  optional uint32 sync_msg_digest = 9;
+}
+
+message CmdItem {
+  optional uint32 cmd_id = 1;
+  optional SKBuiltinBuffer cmd_buf = 2;
+}
+
+message CmdList {
+  optional uint32 count = 1;
+  repeated CmdItem list = 2;
+}
+
+message NewSyncResponse {
+  optional int32 ret = 1;
+  optional CmdList cmd_list = 2;
+  optional uint32 continue_flag = 3;
+  optional SKBuiltinBuffer key_buf = 4;
+}
+
+message AddMsg {
+  optional int32 msg_id = 1;
+  optional SKBuiltinString from_user_name = 2;
+  optional SKBuiltinString to_user_name = 3;
+  optional int32 msg_type = 4;
+  optional SKBuiltinString content = 5;
+  optional uint32 status = 6;
+  optional uint32 img_status = 7;
+  optional SKBuiltinBuffer img_buf = 8;
+  optional uint32 create_time = 9;
+  optional bytes msg_source = 10;
+  optional bytes push_content = 11;
+  optional uint64 new_msg_id = 12;
+  optional uint32 msg_seq = 13;
+}

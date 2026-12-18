@@ -1,0 +1,25 @@
+syntax = "proto2";
+
+package wechaty.puppet.linux.mm;
+
+option go_package = "github.com/wechaty/go-wechaty-puppet-linux/internal/protocol/pb;pb";
+
+message HybridEcdhCurveKey {
+  optional uint32 curve = 1;
+  optional bytes point = 2;
+}
+
+message HybridEcdhRequest {
+  optional uint32 mode = 1;
+  optional HybridEcdhCurveKey ecdh_key = 2;
+  optional bytes encrypted_random = 3;
+  optional bytes auth_block = 4;
+  optional bytes encrypted_payload = 5;
+}
+
+message HybridEcdhResponse {
+  optional HybridEcdhCurveKey ecdh_key = 1;
+  optional uint32 credential = 2;
+  optional bytes ciphertext = 3;
+  optional bytes signature = 4;
+}

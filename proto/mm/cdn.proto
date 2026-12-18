@@ -1,0 +1,63 @@
+syntax = "proto2";
+
+package wechaty.puppet.linux.mm;
+
+import "common.proto";
+
+option go_package = "github.com/wechaty/go-wechaty-puppet-linux/internal/protocol/pb;pb";
+
+message GetCDNDnsRequest {
+  optional BaseRequest base_request = 1;
+}
+
+message CDNServerEntry {
+  optional bytes ip = 1;
+}
+
+message CDNDnsInfo {
+  optional uint32 ver = 1;
+  optional uint32 uin = 2;
+  repeated CDNServerEntry front_ip_list = 6;
+  optional SKBuiltinBuffer auth_key = 8;
+}
+
+message SafeCDNDnsInfo {
+  optional int32 ver = 1;
+  optional int32 uin = 2;
+  optional int32 expire_time = 3;
+  optional SKBuiltinBuffer auth_key = 8;
+}
+
+message CdnRouteRule {
+  optional int32 rule_seq = 1;
+  optional int32 biz_type = 2;
+  optional int32 app_type = 3;
+  optional int32 file_type = 4;
+  optional int32 op_type = 5;
+  optional int32 pro_id = 6;
+}
+
+message CdnRouteConfig {
+  optional int32 pro_id = 1;
+  optional int32 front_id = 2;
+  repeated int32 front_ip_list = 3;
+  repeated uint64 ports = 7;
+  optional bytes auth_key = 8;
+}
+
+message CdnRouteTable {
+  optional int32 ver = 1;
+  optional int32 uin = 2;
+  optional int32 province = 3;
+  optional int32 city = 4;
+  optional int32 isp = 5;
+  repeated CdnRouteConfig configs = 7;
+  repeated CdnRouteRule rules = 8;
+}
+
+message GetCDNDnsResponse {
+  optional BaseResponse base_response = 1;
+  optional CDNDnsInfo dns_info = 2;
+  optional SKBuiltinBuffer route_table_buf = 6;
+  optional SafeCDNDnsInfo safe_dns_info = 7;
+}
