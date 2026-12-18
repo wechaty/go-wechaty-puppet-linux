@@ -4,7 +4,7 @@ go 1.23
 
 require (
 	github.com/gorilla/websocket v1.5.3
-	github.com/maruel/rs v0.0.0-20150922171536-2c81c4312fe4
+	github.com/maruel/rs v1.1.0
 	github.com/mdp/qrterminal/v3 v3.2.1
 	github.com/skip2/go-qrcode v0.0.0-20191027152451-9434209cb086
 	github.com/tuotoo/qrcode v0.0.0-20190222102259-ac9c44189bf2
