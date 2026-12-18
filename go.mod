@@ -1,6 +1,6 @@
 module github.com/wechaty/go-wechaty-puppet-linux
 
-go 1.23
+go 1.26.0
 
 require (
 	github.com/gorilla/websocket v1.5.3
@@ -10,7 +10,7 @@ require (
 	github.com/tuotoo/qrcode v0.0.0-20190222102259-ac9c44189bf2
 	github.com/wechaty/go-grpc v1.5.2
 	github.com/wechaty/go-wechaty v0.4.15
-	golang.org/x/image v0.23.0
+	golang.org/x/image v0.49.0
 	google.golang.org/grpc v1.45.0
 	google.golang.org/protobuf v1.36.12
 )
@@ -24,9 +24,9 @@ require (
 	github.com/otiai10/opengraph v1.1.1 // indirect
 	github.com/sirupsen/logrus v1.9.0 // indirect
 	golang.org/x/net v0.0.0-20220127200216-cd36cc0744dd // indirect
-	golang.org/x/sys v0.29.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/term v0.13.0 // indirect
-	golang.org/x/text v0.21.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	google.golang.org/genproto v0.0.0-20220317150908-0efb43f6373e // indirect
 	rsc.io/qr v0.2.0 // indirect
 )
